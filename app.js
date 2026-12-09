@@ -2729,6 +2729,8 @@
     const data = await res.json();
     if (data && data.action === "find_facility") return buildFacilityReply(data.facilityCategory || "cooler", style, data.requestedBlock || null);
     if (data && data.action === "track_request") return buildTrackRequestReply(data.targetId || text, style);
+    if (data && data.action === "prepare_gate_pass") return handleGatePassFlow(text, null);
+    if (data && (data.action === "prepare_complaint" || data.action === "prepare_join_ticket")) return handleComplaintFlow(text);
     if (data && data.reply) return { text: String(data.reply), cards: Array.isArray(data.cards) ? data.cards : [] };
     return null;
   }

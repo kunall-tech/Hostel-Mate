@@ -1,4 +1,4 @@
-export default async function handler(req, res) {
+module.exports = async function handler(req, res) {
   const apiKey = process.env.GEMINI_API_KEY;
 
   if (req.method === "GET") {
@@ -24,8 +24,8 @@ export default async function handler(req, res) {
       `Respond in ${tone === "hinglish" ? "natural Hinglish (Hindi+English)" : tone === "concise" ? "concise bullet points" : "warm, conversational English"}.`,
       "STRICT GROUNDING RULE: Base every fact strictly on the LIVE_SNAPSHOT JSON. Never invent availability, nearest distances without route data, gate-pass permissions, or repair ETAs.",
       `Allowed JSON actions: ${JSON.stringify(allowedActions)}.`,
-      "Return ONLY valid JSON matching: { \"action\": \"find_facility\" | \"track_request\" | \"answer\", \"facilityCategory\"?: \"cooler\"|\"laundry\"|\"space\", \"requestedBlock\"?: \"A\"|\"B\"|\"Mess\"|null, \"targetId\"?: string|null, \"reply\"?: string }.",
-      "Prefer action=\"find_facility\" for cooler/water/laundry/wifi queries and action=\"track_request\" for HM-/GP- tracking queries so the UI attaches verified live cards."
+      "Return ONLY valid JSON matching: { \"action\": \"find_facility\" | \"track_request\" | \"prepare_gate_pass\" | \"prepare_complaint\" | \"answer\", \"facilityCategory\"?: \"cooler\"|\"laundry\"|\"space\", \"requestedBlock\"?: \"A\"|\"B\"|\"Mess\"|null, \"targetId\"?: string|null, \"reply\"?: string }.",
+      "Prefer action=\"find_facility\" for cooler/water/laundry/wifi queries, action=\"track_request\" for HM-/GP- tracking queries, action=\"prepare_gate_pass\" when requesting an outing/gate pass, and action=\"prepare_complaint\" when reporting/joining an issue so the UI attaches verified live cards and confirmation previews."
     ].join("\n");
 
     const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
@@ -62,4 +62,4 @@ export default async function handler(req, res) {
   } catch (err) {
     return res.status(500).json({ error: "Failed to interpret query" });
   }
-}
+};
