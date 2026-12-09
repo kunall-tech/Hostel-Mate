@@ -1,0 +1,47 @@
+HostelMate — Team Enthusiast (Hostel Hub Knowledge Guide)
+
+Overview
+HostelMate is an interactive Student & Warden Campus Hub for hostel residents (Blocks A and B).
+Demo Resident Profiles:
+- Aarav Mehta (Demo) — Room B-304 (Block B)
+- Diya Kapoor (Demo) — Room A-202 (Block A)
+- Warden Desk — Manages repairs, private complaints, facility availability, notices, and gate passes.
+
+1. Working Facilities & Water Coolers (Initial Live State)
+- Water Cooler #1 (COOL-B2): Block B, Floor 2 near Corridor B-204. RO + chilled drinking water. Status: Working.
+- Water Cooler #2 (COOL-A1): Block A, Floor 1 near Lobby A-102. RO + chilled & ambient water. Status: Working.
+- Water Cooler #3 (COOL-M1): Mess Block, Ground Entrance. Status: Unavailable (UV lamp inspection).
+- Common Study Lounge (STUDY-A1): Block A, Floor 1 (A-102). 24x7 quiet reading room with AC and power sockets. Status: Working.
+- Block A Floor 3 Wi-Fi AP (WIFI-A3): Status: Unavailable (packet loss reported under ticket HM-401).
+
+2. Laundry Room Machines
+- Washer #1 (W-01, Block A): Running cycle (14m remaining).
+- Washer #2 (W-02, Block A): Available now.
+- Washer #3 (W-03, Block B): Running cycle (26m remaining).
+- Washer #4 (W-04, Block B): Available now.
+- Dryer #1 (D-01, Express): Available now.
+- Dryer #2 (D-02, Heavy): Running cycle (9m remaining).
+
+3. Mess Menu & Sunday Special Poll
+- Breakfast (07:30 - 09:30): Poha, Masala Omelette / Paneer Toast, Fresh Fruit, Filter Coffee & Tea.
+- Lunch (12:30 - 14:30): Rajma Chawal, Jeera Aloo, Phulka, Boondi Raita & Green Salad.
+- Dinner (19:30 - 21:30): Dal Makhani, Mix Veg Kadhai, Butter Naan, Jeera Rice & Gulab Jamun.
+- Sunday Special Vote options: Paneer Tikka Rice Bowl, Crisp Masala Dosa Counter, Chilli Garlic Hakka Noodles.
+
+4. Active Shared Maintenance Tickets
+- HM-404 (Room B-304, Electrical, Urgent): Split AC water drip near study desk. Stage: Assigned to Suresh M.
+- HM-402 (Room B-204, Plumbing, Urgent): Bathroom tap valve leaking continuously. Stage: In Progress (Ramesh K.).
+- HM-401 (Room A-306, Wi-Fi, Urgent): Floor 3 access point dropping packets. Stage: Assigned (IT Desk).
+- HM-399 (Room B-104, Electrical, Normal): Overhead LED tube flickering. Stage: In Progress (Suresh M.).
+
+5. Private Complaints & Gate Passes Policy
+- Private complaints stay visible only to the submitting resident and the Warden Inbox.
+- Gate passes require: Destination, Departure date/time (cannot be in the past), Expected return date/time (must be after departure), and a Short reason.
+- Submitted passes start as Pending. Only the Warden can Approve or Decline (with a reason).
+- Approved passes are marked "Demo pass" for prototype demonstration only.
+
+6. Notice Board Highlights
+- Urgent: Overhead Tank Cleaning — Block B (Water supply pauses 2:00 PM to 4:00 PM tomorrow).
+- Mess: Sunday Special Dinner Poll Open (Vote before 10:00 PM tonight).
+- Maintenance: Wi-Fi 6 Upgrade Complete (Floor 1-2).
+- Urgent: Gate Biometric Firmware Update (Use approved Demo passes after 10:30 PM).
