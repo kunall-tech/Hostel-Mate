@@ -245,6 +245,7 @@ html[data-role="warden"] .resident-only { display: none !important; }
   border: 1px solid var(--border-strong);
   background: var(--bg-subtle);
   color: var(--text-muted);
+  white-space: nowrap;
 }
 
 .brand-mark {
@@ -264,9 +265,28 @@ html[data-role="warden"] .resident-only { display: none !important; }
   color: var(--text-muted);
 }
 
-.nav-links { display: flex; gap: 16px; }
-.nav-links a { color: var(--text-muted); text-decoration: none; font-size: 0.88rem; font-weight: 500; white-space: nowrap; transition: color 0.15s ease; }
-.nav-links a:hover, .nav-links a:focus-visible { color: var(--text); }
+.nav-links { display: flex; gap: 2px; align-items: center; }
+.nav-links a {
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: 0.82rem;
+  font-weight: 500;
+  white-space: nowrap;
+  padding: 5px 8px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+.nav-links a:hover, .nav-links a:focus-visible {
+  color: var(--text);
+  background: var(--bg-subtle);
+}
+.nav-links a.is-active,
+.nav-links a[aria-current="page"] {
+  color: var(--accent-ink);
+  background: var(--accent);
+  font-weight: 600;
+}
 .header-actions { display: flex; align-items: center; gap: 8px; }
 
 .demo-role-wrap {
@@ -334,22 +354,29 @@ html[data-role="warden"] .resident-only { display: none !important; }
 .mobile-nav {
   display: none;
   border-top: 1px solid var(--border);
-  padding: 6px 14px;
-  gap: 8px;
-  justify-content: space-around;
+  padding: 6px 8px;
+  gap: 2px;
+  justify-content: space-between;
   background: color-mix(in srgb, var(--bg) 90%, transparent);
 }
 .mobile-nav a {
   color: var(--text-muted);
   text-decoration: none;
-  font-size: 0.8rem;
+  font-size: 0.72rem;
   font-weight: 600;
-  padding: 5px 8px;
+  padding: 5px 6px;
   border-radius: 8px;
+  white-space: nowrap;
+  transition: color 0.15s ease, background-color 0.15s ease;
 }
 .mobile-nav a:hover, .mobile-nav a:focus-visible {
   color: var(--text);
   background: var(--bg-subtle);
+}
+.mobile-nav a.is-active,
+.mobile-nav a[aria-current="page"] {
+  color: var(--accent-ink);
+  background: var(--accent);
 }
 
 .swatch-btn {
@@ -371,6 +398,7 @@ html[data-role="warden"] .resident-only { display: none !important; }
 /* Buttons */
 .btn {
   touch-action: manipulation;
+  white-space: nowrap;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1288,14 +1316,264 @@ h1 { font-size: clamp(2.2rem, 4.4vw, 3.45rem); line-height: 1.08; letter-spacing
   box-shadow: var(--shadow);
 }
 
-@media (max-width: 1080px) {
-  .nav-links, .demo-role-tag { display: none; }
+/* Multi-Page View Routing */
+.page-view[hidden] { display: none !important; }
+.page-view:not(.is-active) { display: none !important; }
+.page-view.is-active {
+  animation: pageEnter 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes pageEnter {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.page-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+  margin-bottom: 34px;
+  padding: 14px 18px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg-elevated) 86%, transparent);
+  backdrop-filter: blur(12px);
+}
+.pager-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.pager-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.pager-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  border: 0;
+  padding: 0;
+  background: var(--border-strong);
+  cursor: pointer;
+  transition: width 0.2s ease, background-color 0.2s ease;
+}
+.pager-dot.is-active {
+  width: 22px;
+  background: var(--accent);
+}
+
+/* Interactive Section Slideshow with Hover & Overview */
+.slideshow-section {
+  padding-top: 14px;
+}
+.slideshow-shell {
+  display: grid;
+  gap: 18px;
+}
+.slideshow-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.slideshow-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.slide-counter {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  min-width: 54px;
+  text-align: center;
+}
+.slideshow-stage {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 20px;
+  align-items: stretch;
+  padding: 22px;
+  border-radius: 14px;
+  border: 1px solid var(--border-strong);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--bg-subtle) 84%, transparent), color-mix(in srgb, var(--bg) 74%, transparent));
+  transition: border-color 0.22s ease, box-shadow 0.22s ease, transform 0.22s ease;
+}
+.slideshow-stage:hover {
+  border-color: var(--accent);
+  box-shadow: 0 14px 36px color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.slideshow-stage.is-animating {
+  animation: slideFade 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes slideFade {
+  from { opacity: 0.35; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.slide-copy {
+  display: grid;
+  gap: 12px;
+  align-content: space-between;
+}
+.slide-badges {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.slide-copy h3 {
+  font-size: clamp(1.25rem, 2.2vw, 1.6rem);
+  letter-spacing: -0.02em;
+}
+.slide-copy p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.94rem;
+}
+.slide-bullets {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 5px;
+  font-size: 0.86rem;
+  color: var(--text-muted);
+}
+.slide-cta-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+.slide-live-card {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  padding: 16px;
+  border-radius: 12px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+}
+.slide-preview-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: 9px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  font-size: 0.82rem;
+}
+.slide-preview-row span {
+  color: var(--text-muted);
+}
+
+.slideshow-overview {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+}
+.overview-card {
+  position: relative;
+  text-align: left;
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+.overview-card::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.24s ease;
+}
+.overview-card:hover,
+.overview-card:focus-visible {
+  transform: translateY(-4px);
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, var(--bg-subtle));
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.24);
+}
+.overview-card.is-active {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, var(--bg-elevated));
+}
+.overview-card.is-active::after,
+.overview-card:hover::after {
+  transform: scaleX(1);
+}
+.overview-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.overview-top .mono-tag {
+  white-space: nowrap;
+}
+.overview-card strong {
+  font-size: 0.85rem;
+  line-height: 1.25;
+}
+.overview-card small {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.passes-page-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  align-items: start;
+}
+.passes-list-panel {
+  display: grid;
+  gap: 14px;
+}
+.notices-mess-gap {
+  margin-top: 28px;
+}
+
+@media (max-width: 1320px) {
+  .demo-role-tag { display: none; }
+  .header-inner { gap: 8px; }
+  .nav-links a { padding: 5px 7px; font-size: 0.8rem; }
+  .role-btn { padding: 4px 8px; }
+}
+
+@media (max-width: 1120px) {
+  .nav-links { display: none; }
   .mobile-nav { display: flex; }
+  .slideshow-overview { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 @media (max-width: 960px) {
-  .hero, .ticket-grid, .laundry-grid, .facility-grid, .two-feature-row, .notice-grid, .inbox-layout { grid-template-columns: 1fr; }
+  .hero, .ticket-grid, .laundry-grid, .facility-grid, .two-feature-row, .notice-grid, .inbox-layout, .slideshow-stage, .passes-page-grid { grid-template-columns: 1fr; }
   .inbox-stats, .hero-telemetry { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .slideshow-overview { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .two-col { grid-template-columns: 1fr; }
   .brand-badge { display: none; }
 }
@@ -1310,17 +1588,18 @@ h1 { font-size: clamp(2.2rem, 4.4vw, 3.45rem); line-height: 1.08; letter-spacing
   .hero { padding: 28px 0 32px; gap: 24px; }
   .hero-cta .btn-lg { width: 100%; }
   .assistant-composer { flex-direction: column; }
+  .slideshow-stage { padding: 14px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .campus-bg, .touch-ripple { display: none; }
-  .hero-stagger, .scroll-reveal, .blur-word, .shiny-text .blur-word { opacity: 1; transform: none; filter: none; animation: none; }
+  .hero-stagger, .scroll-reveal, .blur-word, .shiny-text .blur-word, .page-view.is-active, .slideshow-stage.is-animating { opacity: 1; transform: none; filter: none; animation: none; }
   .shiny-text, .drum-spin { animation: none; }
+  .overview-card:hover, .overview-card:focus-visible { transform: none; }
   [data-parallax] { translate: none !important; }
   *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 }
-
   </style>
 </head>
 <body>
@@ -1330,7 +1609,7 @@ h1 { font-size: clamp(2.2rem, 4.4vw, 3.45rem); line-height: 1.08; letter-spacing
 
   <header class="site-header" id="site-header">
     <div class="container header-inner">
-      <a href="#" class="brand" aria-label="HostelMate Home">
+      <a href="#home" data-nav="home" class="brand" aria-label="HostelMate Home">
         <span class="brand-mark" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="16" height="16">
             <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1v-9.5Z"/>
@@ -1341,11 +1620,13 @@ h1 { font-size: clamp(2.2rem, 4.4vw, 3.45rem); line-height: 1.08; letter-spacing
       </a>
 
       <nav class="nav-links" aria-label="Primary navigation">
-        <a href="#assistant" class="resident-only">Ask</a>
-        <a href="#warden-inbox" class="warden-only">Inbox</a>
-        <a href="#complaints">Requests</a>
-        <a href="#facilities">Facilities</a>
-        <a href="#gatepass">Passes</a>
+        <a href="#home" data-nav="home" class="is-active" aria-current="page">Home</a>
+        <a href="#ask" data-nav="ask" class="resident-only">Ask</a>
+        <a href="#inbox" data-nav="inbox" class="warden-only">Inbox</a>
+        <a href="#requests" data-nav="requests">Requests</a>
+        <a href="#facilities" data-nav="facilities">Facilities</a>
+        <a href="#passes" data-nav="passes">Passes</a>
+        <a href="#notices" data-nav="notices">Notices</a>
       </nav>
 
       <div class="header-actions">
@@ -1383,17 +1664,21 @@ h1 { font-size: clamp(2.2rem, 4.4vw, 3.45rem); line-height: 1.08; letter-spacing
 
     <!-- Compact Mobile Navigation (390px) -->
     <nav class="mobile-nav" aria-label="Mobile navigation">
-      <a href="#assistant" class="resident-only">Ask</a>
-      <a href="#warden-inbox" class="warden-only">Inbox</a>
-      <a href="#complaints">Requests</a>
-      <a href="#facilities">Facilities</a>
-      <a href="#gatepass">Passes</a>
+      <a href="#home" data-nav="home" class="is-active" aria-current="page">Home</a>
+      <a href="#ask" data-nav="ask" class="resident-only">Ask</a>
+      <a href="#inbox" data-nav="inbox" class="warden-only">Inbox</a>
+      <a href="#requests" data-nav="requests">Requests</a>
+      <a href="#facilities" data-nav="facilities">Facilities</a>
+      <a href="#passes" data-nav="passes">Passes</a>
+      <a href="#notices" data-nav="notices">Notices</a>
     </nav>
   </header>
 
   <main id="main-content">
-    <!-- Hero: Value Prop + Interactive Block/Room Map -->
-    <section class="hero container" id="hero">
+    <!-- Page 1: Home Overview + Interactive Section Slideshow -->
+    <div id="home" class="page-view is-active" data-page="home">
+      <!-- Hero: Value Prop + Interactive Block/Room Map -->
+      <section class="hero container" id="hero">
       <div class="hero-copy" data-parallax="0.06">
         <div class="eyebrow hero-stagger" style="--stagger: 0">
           <span class="pulse-dot" aria-hidden="true"></span>
@@ -1448,8 +1733,30 @@ h1 { font-size: clamp(2.2rem, 4.4vw, 3.45rem); line-height: 1.08; letter-spacing
       </aside>
     </section>
 
-    <!-- Resident Section: Ask HostelMate (Offline / Server-Guided Assistant) -->
-    <section id="assistant" class="section container resident-only">
+    <!-- Section Slideshow with Hover Preview & Page Overview -->
+    <section id="section-slideshow" class="section container slideshow-section" aria-roledescription="carousel" aria-label="HostelMate sections slideshow">
+      <div class="section-head">
+        <div>
+          <span class="mono-label">00 // SECTION SLIDESHOW &amp; OVERVIEW</span>
+          <h2>Browse Every HostelMate Desk</h2>
+        </div>
+        <div class="slideshow-controls">
+          <button type="button" id="slideshow-toggle-btn" class="btn btn-ghost btn-sm" aria-pressed="false">Pause Auto</button>
+          <button type="button" id="slideshow-prev-btn" class="btn btn-secondary btn-sm" aria-label="Previous section slide">‹ Prev</button>
+          <span id="slideshow-counter" class="slide-counter">01 / 06</span>
+          <button type="button" id="slideshow-next-btn" class="btn btn-secondary btn-sm" aria-label="Next section slide">Next ›</button>
+        </div>
+      </div>
+
+      <div class="panel slideshow-shell" id="slideshow-shell">
+        <div id="slideshow-stage" class="slideshow-stage" aria-live="polite"></div>
+        <div id="slideshow-overview" class="slideshow-overview" role="tablist" aria-label="Hover to preview a section or click to open page"></div>
+      </div>
+    </section>
+    </div>
+
+    <!-- Page 2 (Resident): Ask HostelMate (Offline / Server-Guided Assistant) -->
+    <section id="assistant" class="section container page-view resident-only" data-page="ask">
       <div class="section-head">
         <div>
           <span class="mono-label">RESIDENT ASSISTANT • LIVE STATUS &amp; HINGLISH</span>
@@ -1508,8 +1815,8 @@ h1 { font-size: clamp(2.2rem, 4.4vw, 3.45rem); line-height: 1.08; letter-spacing
       </div>
     </section>
 
-    <!-- Warden Section: Unified Warden Inbox -->
-    <section id="warden-inbox" class="section container warden-only">
+    <!-- Page 2 (Warden): Unified Warden Inbox -->
+    <section id="warden-inbox" class="section container page-view warden-only" data-page="inbox">
       <div class="section-head">
         <div>
           <span class="mono-label">WARDEN OPERATIONS DESK</span>
@@ -1553,8 +1860,8 @@ h1 { font-size: clamp(2.2rem, 4.4vw, 3.45rem); line-height: 1.08; letter-spacing
       </div>
     </section>
 
-    <!-- Section 1: Complaints + Upvotes + Warden Dispatch -->
-    <section id="complaints" class="section container">
+    <!-- Page 3: Complaints + Upvotes + Warden Dispatch -->
+    <section id="complaints" class="section container page-view" data-page="requests">
       <div class="section-head scroll-reveal" style="--delay: 0ms">
         <div>
           <span class="mono-label">01 // COMPLAINTS &amp; SHARED UPDATES</span>
@@ -1576,8 +1883,8 @@ h1 { font-size: clamp(2.2rem, 4.4vw, 3.45rem); line-height: 1.08; letter-spacing
       <div id="ticket-grid" class="ticket-grid scroll-reveal" style="--delay: 80ms"></div>
     </section>
 
-    <!-- Section 2: Live Facilities (Water Coolers, Spaces & Laundry Drums) -->
-    <section id="facilities" class="section container">
+    <!-- Page 4: Live Facilities (Water Coolers, Spaces & Laundry Drums) -->
+    <section id="facilities" class="section container page-view" data-page="facilities">
       <div id="laundry"></div>
       <div class="section-head scroll-reveal" style="--delay: 0ms">
         <div>
@@ -1593,111 +1900,136 @@ h1 { font-size: clamp(2.2rem, 4.4vw, 3.45rem); line-height: 1.08; letter-spacing
       <div id="laundry-grid" class="laundry-grid scroll-reveal" style="--delay: 80ms"></div>
     </section>
 
-    <!-- Section 3: Mess Menu + Live Dinner Poll + My Gate Passes -->
-    <section class="section container two-feature-row">
-      <!-- Mess Poll -->
-      <article id="mess" class="panel mess-card scroll-reveal" style="--delay: 40ms">
-        <div class="card-bar">
-          <div>
-            <span class="mono-label">03 // MESS &amp; DINING</span>
-            <h2>Tonight's Menu &amp; Live Poll</h2>
+    <!-- Page 5: My Gate Passes -->
+    <section id="passes-page" class="section container page-view" data-page="passes">
+      <div class="section-head scroll-reveal" style="--delay: 0ms">
+        <div>
+          <span class="mono-label">04 // OUTING AUTHORIZATION DEMO</span>
+          <h2 id="gatepass-heading">My gate passes</h2>
+          <p class="section-desc">Request outing demo passes with exact date/time validation. Approved passes display a Demo pass badge.</p>
+        </div>
+        <span id="pass-scope-pill" class="pill pill-warn">Resident: Aarav</span>
+      </div>
+
+      <div id="gatepass" class="passes-page-grid">
+        <article class="panel pass-card scroll-reveal" style="--delay: 40ms">
+          <div class="card-bar">
+            <span class="mono-label">REQUEST NEW GATE PASS</span>
+            <span class="mono-tag">Demo validation active</span>
           </div>
-          <div class="meal-tabs" role="tablist" aria-label="Select meal">
-            <button type="button" class="meal-btn" role="tab" aria-selected="false" data-meal="breakfast">Breakfast</button>
-            <button type="button" class="meal-btn" role="tab" aria-selected="false" data-meal="lunch">Lunch</button>
-            <button type="button" class="meal-btn is-active" role="tab" aria-selected="true" data-meal="dinner">Dinner</button>
+
+          <form id="pass-form" class="pass-form resident-only" novalidate>
+            <div class="two-col">
+              <label class="field-block">
+                <span class="field-label">Destination</span>
+                <input type="text" id="pass-dest" placeholder="e.g. City Library / Station" required>
+              </label>
+              <label class="field-block">
+                <span class="field-label">Short Reason</span>
+                <input type="text" id="pass-reason" placeholder="e.g. Project hardware purchase" required>
+              </label>
+            </div>
+            <div class="two-col">
+              <label class="field-block">
+                <span class="field-label">Departure Date &amp; Time</span>
+                <input type="datetime-local" id="pass-departure" required>
+              </label>
+              <label class="field-block">
+                <span class="field-label">Expected Return Date &amp; Time</span>
+                <input type="datetime-local" id="pass-return" required>
+              </label>
+            </div>
+
+            <p id="pass-form-error" class="form-error" role="alert" hidden></p>
+
+            <div id="pass-confirm-box" class="confirm-preview" hidden>
+              <p class="mono-label">CONFIRM EXACT GATE PASS DATES</p>
+              <div id="pass-confirm-summary" class="confirm-summary"></div>
+              <div class="pass-actions">
+                <button type="button" id="pass-confirm-submit" class="btn btn-primary btn-sm">Confirm &amp; Submit Pass</button>
+                <button type="button" id="pass-confirm-cancel" class="btn btn-ghost btn-sm">Edit Details</button>
+              </div>
+            </div>
+
+            <div class="pass-actions" id="pass-initial-actions">
+              <button type="submit" class="btn btn-primary btn-sm">Review &amp; Confirm Pass</button>
+            </div>
+          </form>
+
+          <div class="warden-only warden-pass-note">
+            <p class="muted-copy">Warden view inspects and approves/declines all resident passes inside the <a href="#inbox">Unified Warden Inbox</a>. Resident pass statuses appear on the right.</p>
+          </div>
+        </article>
+
+        <article class="panel passes-list-panel scroll-reveal" style="--delay: 80ms">
+          <div class="card-bar">
+            <span class="mono-label">PASS RECORDS &amp; DECISIONS</span>
+            <span class="mono-tag">Fictional Demo Passes</span>
+          </div>
+          <div id="my-pass-list" class="pass-list" aria-live="polite"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Page 6: Notices & Mess Menu -->
+    <section id="notices-page" class="section container page-view" data-page="notices">
+      <div id="notices">
+        <div class="section-head scroll-reveal" style="--delay: 0ms">
+          <div>
+            <span class="mono-label">05 // HOSTEL ALERTS</span>
+            <h2>Notice Board</h2>
+          </div>
+          <div class="controls-inline">
+            <div class="filter-bar" role="tablist" aria-label="Filter notices">
+              <button type="button" class="notice-tab is-active" role="tab" aria-selected="true" data-notice="all">All</button>
+              <button type="button" class="notice-tab" role="tab" aria-selected="false" data-notice="Urgent">Urgent</button>
+              <button type="button" class="notice-tab" role="tab" aria-selected="false" data-notice="Maintenance">Maintenance</button>
+              <button type="button" class="notice-tab" role="tab" aria-selected="false" data-notice="Mess">Mess</button>
+            </div>
+            <button type="button" id="open-notice-btn" class="btn btn-primary btn-sm warden-only">+ Post Notice</button>
           </div>
         </div>
 
-        <p id="meal-menu-text" class="meal-summary"></p>
+        <div id="notice-list" class="notice-grid scroll-reveal" style="--delay: 80ms"></div>
+      </div>
 
-        <details class="poll-details">
-          <summary class="poll-details-summary">
-            <span class="mono-label">SUNDAY SPECIAL POLL</span>
-            <span class="mono-tag" id="poll-total-votes">148 votes</span>
-          </summary>
-          <div class="poll-box">
-            <div id="poll-list" class="poll-list"></div>
-          </div>
-        </details>
-      </article>
-
-      <!-- My Gate Passes -->
-      <article id="gatepass" class="panel pass-card scroll-reveal" style="--delay: 120ms">
-        <div class="card-bar">
-          <div>
-            <span class="mono-label">04 // OUTING AUTHORIZATION DEMO</span>
-            <h2 id="gatepass-heading">My gate passes</h2>
-          </div>
-          <span id="pass-scope-pill" class="pill pill-warn">Resident: Aarav</span>
-        </div>
-
-        <form id="pass-form" class="pass-form resident-only" novalidate>
-          <div class="two-col">
-            <label class="field-block">
-              <span class="field-label">Destination</span>
-              <input type="text" id="pass-dest" placeholder="e.g. City Library / Station" required>
-            </label>
-            <label class="field-block">
-              <span class="field-label">Short Reason</span>
-              <input type="text" id="pass-reason" placeholder="e.g. Project hardware purchase" required>
-            </label>
-          </div>
-          <div class="two-col">
-            <label class="field-block">
-              <span class="field-label">Departure Date &amp; Time</span>
-              <input type="datetime-local" id="pass-departure" required>
-            </label>
-            <label class="field-block">
-              <span class="field-label">Expected Return Date &amp; Time</span>
-              <input type="datetime-local" id="pass-return" required>
-            </label>
-          </div>
-
-          <p id="pass-form-error" class="form-error" role="alert" hidden></p>
-
-          <div id="pass-confirm-box" class="confirm-preview" hidden>
-            <p class="mono-label">CONFIRM EXACT GATE PASS DATES</p>
-            <div id="pass-confirm-summary" class="confirm-summary"></div>
-            <div class="pass-actions">
-              <button type="button" id="pass-confirm-submit" class="btn btn-primary btn-sm">Confirm &amp; Submit Pass</button>
-              <button type="button" id="pass-confirm-cancel" class="btn btn-ghost btn-sm">Edit Details</button>
+      <div class="notices-mess-gap">
+        <article id="mess" class="panel mess-card scroll-reveal" style="--delay: 100ms">
+          <div class="card-bar">
+            <div>
+              <span class="mono-label">03 // MESS &amp; DINING</span>
+              <h2>Tonight's Menu &amp; Live Poll</h2>
+            </div>
+            <div class="meal-tabs" role="tablist" aria-label="Select meal">
+              <button type="button" class="meal-btn" role="tab" aria-selected="false" data-meal="breakfast">Breakfast</button>
+              <button type="button" class="meal-btn" role="tab" aria-selected="false" data-meal="lunch">Lunch</button>
+              <button type="button" class="meal-btn is-active" role="tab" aria-selected="true" data-meal="dinner">Dinner</button>
             </div>
           </div>
 
-          <div class="pass-actions" id="pass-initial-actions">
-            <button type="submit" class="btn btn-primary btn-sm">Review &amp; Confirm Pass</button>
-          </div>
-        </form>
+          <p id="meal-menu-text" class="meal-summary"></p>
 
-        <div class="warden-only warden-pass-note">
-          <p class="muted-copy">Warden view inspects and approves/declines all resident passes inside the <a href="#warden-inbox">Unified Warden Inbox</a>. Below is a preview of resident passes.</p>
-        </div>
-
-        <div id="my-pass-list" class="pass-list" aria-live="polite"></div>
-      </article>
-    </section>
-
-    <!-- Section 5: Warden Notice Board -->
-    <section id="notices" class="section container">
-      <div class="section-head scroll-reveal" style="--delay: 0ms">
-        <div>
-          <span class="mono-label">05 // HOSTEL ALERTS</span>
-          <h2>Notice Board</h2>
-        </div>
-        <div class="controls-inline">
-          <div class="filter-bar" role="tablist" aria-label="Filter notices">
-            <button type="button" class="notice-tab is-active" role="tab" aria-selected="true" data-notice="all">All</button>
-            <button type="button" class="notice-tab" role="tab" aria-selected="false" data-notice="Urgent">Urgent</button>
-            <button type="button" class="notice-tab" role="tab" aria-selected="false" data-notice="Maintenance">Maintenance</button>
-            <button type="button" class="notice-tab" role="tab" aria-selected="false" data-notice="Mess">Mess</button>
-          </div>
-          <button type="button" id="open-notice-btn" class="btn btn-primary btn-sm warden-only">+ Post Notice</button>
-        </div>
+          <details class="poll-details">
+            <summary class="poll-details-summary">
+              <span class="mono-label">SUNDAY SPECIAL POLL</span>
+              <span class="mono-tag" id="poll-total-votes">148 votes</span>
+            </summary>
+            <div class="poll-box">
+              <div id="poll-list" class="poll-list"></div>
+            </div>
+          </details>
+        </article>
       </div>
-
-      <div id="notice-list" class="notice-grid scroll-reveal" style="--delay: 80ms"></div>
     </section>
+
+    <nav id="page-pager" class="container page-pager" aria-label="Multi-page pagination">
+      <button type="button" id="pager-prev-btn" class="btn btn-secondary btn-sm">← Previous</button>
+      <div class="pager-status">
+        <div id="pager-dots" class="pager-dots" role="tablist" aria-label="Select page"></div>
+        <span id="pager-label" class="mono-label">Page 1 of 6 • Home</span>
+      </div>
+      <button type="button" id="pager-next-btn" class="btn btn-primary btn-sm">Next →</button>
+    </nav>
   </main>
 
   <footer class="site-footer container">
@@ -2334,6 +2666,44 @@ h1 { font-size: clamp(2.2rem, 4.4vw, 3.45rem); line-height: 1.08; letter-spacing
   let selectedInboxItemKey = null; // "ticket:HM-404" | "pass:GP-881"
   let pendingManualPassPreview = null;
   let toastTimer = null;
+  let activePage = "home";
+  let currentSlideIdx = 0;
+  let slideshowAutoEnabled = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let slideshowHoverPaused = false;
+  let slideshowTimer = null;
+
+  const HASH_TO_PAGE = {
+    "": { page: "home" },
+    "#home": { page: "home" },
+    "#hero": { page: "home" },
+    "#section-slideshow": { page: "home", scrollId: "section-slideshow" },
+    "#ask": { page: "ask" },
+    "#assistant": { page: "ask" },
+    "#inbox": { page: "inbox" },
+    "#warden-inbox": { page: "inbox" },
+    "#requests": { page: "requests" },
+    "#complaints": { page: "requests" },
+    "#facilities": { page: "facilities" },
+    "#laundry": { page: "facilities", scrollId: "laundry" },
+    "#passes": { page: "passes" },
+    "#passes-page": { page: "passes" },
+    "#gatepass": { page: "passes" },
+    "#notices": { page: "notices" },
+    "#notices-page": { page: "notices" },
+    "#mess": { page: "notices", scrollId: "mess" }
+  };
+
+  function getOrderedPages() {
+    const isWarden = state.activeRole === "warden";
+    return [
+      { key: "home", label: "Home" },
+      isWarden ? { key: "inbox", label: "Inbox" } : { key: "ask", label: "Ask" },
+      { key: "requests", label: "Requests" },
+      { key: "facilities", label: "Facilities" },
+      { key: "passes", label: "Passes" },
+      { key: "notices", label: "Notices" }
+    ];
+  }
 
   function showToast(msg) {
     toastEl.textContent = msg;
@@ -2342,9 +2712,95 @@ h1 { font-size: clamp(2.2rem, 4.4vw, 3.45rem); line-height: 1.08; letter-spacing
     toastTimer = setTimeout(() => { toastEl.hidden = true; }, 2600);
   }
 
+  function revealActivePageElements() {
+    const activeSec = document.querySelector(`.page-view[data-page="${activePage}"]`);
+    if (!activeSec) return;
+    activeSec.querySelectorAll(".scroll-reveal").forEach((el) => el.classList.add("is-inview"));
+  }
+
+  function updatePagePager() {
+    const pagerPrevBtn = document.getElementById("pager-prev-btn");
+    const pagerNextBtn = document.getElementById("pager-next-btn");
+    const pagerDots = document.getElementById("pager-dots");
+    const pagerLabel = document.getElementById("pager-label");
+    if (!pagerLabel || !pagerPrevBtn || !pagerNextBtn || !pagerDots) return;
+
+    const pages = getOrderedPages();
+    const idx = Math.max(0, pages.findIndex((p) => p.key === activePage));
+    const current = pages[idx] || pages[0];
+    const prevPage = pages[(idx - 1 + pages.length) % pages.length];
+    const nextPage = pages[(idx + 1) % pages.length];
+
+    pagerLabel.textContent = `Page ${idx + 1} of ${pages.length} • ${current.label}`;
+    pagerPrevBtn.textContent = `← ${prevPage.label}`;
+    pagerPrevBtn.dataset.targetPage = prevPage.key;
+    pagerNextBtn.textContent = `${nextPage.label} →`;
+    pagerNextBtn.dataset.targetPage = nextPage.key;
+
+    pagerDots.innerHTML = pages.map((p, i) => `
+      <button type="button" class="pager-dot ${p.key === current.key ? "is-active" : ""}" role="tab" aria-selected="${p.key === current.key}" aria-label="Open ${escapeHtml(p.label)} page" data-dot-page="${escapeHtml(p.key)}" title="${escapeHtml(p.label)} (${i + 1}/${pages.length})"></button>
+    `).join("");
+
+    pagerDots.querySelectorAll(".pager-dot").forEach((dot) => {
+      dot.addEventListener("click", () => navigateToPage(dot.dataset.dotPage));
+    });
+  }
+
+  function navigateToPage(rawPage, { scrollTarget = null, updateHash = true } = {}) {
+    const isWarden = state.activeRole === "warden";
+    let page = rawPage || "home";
+    if (page === "ask" && isWarden) page = "inbox";
+    if (page === "inbox" && !isWarden) page = "ask";
+
+    const known = getOrderedPages().some((p) => p.key === page);
+    if (!known) page = "home";
+    activePage = page;
+
+    document.querySelectorAll(".page-view[data-page]").forEach((sec) => {
+      const isMatch = sec.dataset.page === page;
+      sec.classList.toggle("is-active", isMatch);
+    });
+
+    document.querySelectorAll("[data-nav]").forEach((link) => {
+      const active = link.dataset.nav === page;
+      link.classList.toggle("is-active", active);
+      if (active) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    });
+
+    if (updateHash) {
+      const nextHash = `#${page}`;
+      if (location.hash !== nextHash) {
+        try {
+          history.replaceState(null, "", nextHash);
+        } catch {
+          location.hash = nextHash;
+        }
+      }
+    }
+
+    updatePagePager();
+    revealActivePageElements();
+
+    if (scrollTarget) {
+      const targetEl = typeof scrollTarget === "string" ? document.getElementById(scrollTarget) : scrollTarget;
+      if (targetEl) {
+        targetEl.scrollIntoView({ behavior: prefersReduced ? "auto" : "smooth", block: "center" });
+      }
+    } else {
+      window.scrollTo({ top: 0, behavior: prefersReduced ? "auto" : "smooth" });
+    }
+    updateScrollMotion();
+  }
+
   function highlightElement(el) {
     if (!el) return;
-    el.scrollIntoView({ behavior: prefersReduced ? "auto" : "smooth", block: "center" });
+    const pageSec = el.closest(".page-view[data-page]");
+    if (pageSec && pageSec.dataset.page !== activePage) {
+      navigateToPage(pageSec.dataset.page, { scrollTarget: el, updateHash: false });
+    } else {
+      el.scrollIntoView({ behavior: prefersReduced ? "auto" : "smooth", block: "center" });
+    }
     el.classList.add("is-highlighted");
     setTimeout(() => el.classList.remove("is-highlighted"), 2000);
   }
@@ -2568,7 +3024,8 @@ h1 { font-size: clamp(2.2rem, 4.4vw, 3.45rem); line-height: 1.08; letter-spacing
 
     revealEls.forEach((el) => {
       const rect = el.getBoundingClientRect();
-      el.classList.toggle("is-inview", rect.top < vh * 0.96 && rect.bottom > 0);
+      if (rect.height === 0 && rect.width === 0) return;
+      if (rect.top < vh * 0.96 && rect.bottom > 0) el.classList.add("is-inview");
     });
   }
 
@@ -2692,19 +3149,19 @@ h1 { font-size: clamp(2.2rem, 4.4vw, 3.45rem); line-height: 1.08; letter-spacing
       : "Working Coolers (None)";
 
     heroTelemetry.innerHTML = `
-      <a href="#facilities" class="telemetry-pill">
+      <a href="#facilities" data-route="facilities" class="telemetry-pill">
         <strong>${rec.workingRanked.length}/${rec.allCoolers.length}</strong>
         <span>${escapeHtml(coolerSub)}</span>
       </a>
-      <a href="#facilities" class="telemetry-pill">
+      <a href="#laundry" data-route="facilities" class="telemetry-pill">
         <strong>${freeMachines}/${machines.length}</strong>
         <span>Free Laundry</span>
       </a>
-      <a href="#complaints" class="telemetry-pill">
+      <a href="#requests" data-route="requests" class="telemetry-pill">
         <strong>${openTickets}</strong>
         <span>Open Tickets</span>
       </a>
-      <a href="#notices" class="telemetry-pill">
+      <a href="#notices" data-route="notices" class="telemetry-pill">
         <strong>${urgentNotices}</strong>
         <span>Urgent Alerts</span>
       </a>
@@ -2728,14 +3185,16 @@ h1 { font-size: clamp(2.2rem, 4.4vw, 3.45rem); line-height: 1.08; letter-spacing
       renderAll();
 
       if (state.activeRole === "warden") {
-        const inboxEl = document.getElementById("warden-inbox");
-        if (inboxEl) inboxEl.scrollIntoView({ behavior: prefersReduced ? "auto" : "smooth", block: "start" });
+        navigateToPage("inbox", { updateHash: false });
       } else if (prevRole === "warden") {
         const res = getActiveResident();
         if (state.lastResidentQueries?.[res.id]) {
-          const astEl = document.getElementById("assistant");
-          if (astEl) astEl.scrollIntoView({ behavior: prefersReduced ? "auto" : "smooth", block: "start" });
+          navigateToPage("ask", { updateHash: false });
+        } else {
+          navigateToPage("home", { updateHash: false });
         }
+      } else if (activePage === "inbox") {
+        navigateToPage("home", { updateHash: false });
       }
 
       showToast(state.activeRole === "warden"
@@ -2743,6 +3202,364 @@ h1 { font-size: clamp(2.2rem, 4.4vw, 3.45rem); line-height: 1.08; letter-spacing
         : `Switched to ${getActiveResident().name}`);
     });
   });
+
+  // =========================================================================
+  // Section Slideshow (with Hover Preview & Overview)
+  // =========================================================================
+  function getSectionSlides() {
+    const isWarden = state.activeRole === "warden";
+    const resident = getActiveResident();
+    const rec = getCoolerRecommendation({ resident });
+    const machines = state.facilities.filter((f) => f.type === "laundry");
+    const freeMachines = machines.filter((m) => m.status === "Working" && !m.running).length;
+    const visibleTickets = getVisibleTicketsForCurrentView();
+    const openTickets = visibleTickets.filter((t) => t.step < 3);
+    const pendingPasses = state.gatePasses.filter((p) => p.status === "Pending");
+    const ownPasses = state.gatePasses.filter((p) => p.residentId === resident.id);
+    const urgentNotices = state.notices.filter((n) => n.tag === "Urgent");
+    const topTicket = openTickets[0];
+    const latestPass = (isWarden ? state.gatePasses : ownPasses)[0];
+
+    const firstSlide = isWarden
+      ? {
+          id: "inbox",
+          page: "inbox",
+          num: "01",
+          shortTitle: "Warden Inbox",
+          metaBadge: `${pendingPasses.length} Pending`,
+          badge: "WARDEN DESK • PENDING FIRST",
+          pillText: `${pendingPasses.length} pending passes`,
+          pillClass: pendingPasses.length ? "pill-warn" : "pill-ready",
+          title: "Unified Warden Inbox",
+          summary: "Review maintenance tickets, isolated private complaints, pending gate passes, and facility availability toggles from one queue.",
+          bullets: [
+            "Filter by All requests, Maintenance, Private complaints, or Gate passes",
+            "Toggle coolers Working / Unavailable directly via Manage facilities",
+            "Approve or decline demo passes with transparent reasons"
+          ],
+          ctaLabel: "Open Warden Inbox →",
+          previewTitle: "LIVE QUEUE SNAPSHOT",
+          previewRows: [
+            { label: "Open maintenance", value: `${openTickets.length} active`, cls: "pill-warn" },
+            { label: "Pending gate passes", value: `${pendingPasses.length} awaiting decision`, cls: pendingPasses.length ? "pill-warn" : "pill-ready" },
+            { label: "Facility controls", value: `${rec.workingRanked.length}/${rec.allCoolers.length} coolers ok`, cls: "pill-ready" }
+          ]
+        }
+      : {
+          id: "ask",
+          page: "ask",
+          num: "01",
+          shortTitle: "Ask HostelMate",
+          metaBadge: isServerAssistantConfigured() || (state.aiConfig?.provider === "server" && state.aiConfig?.endpoint)
+            ? "Live AI"
+            : state.aiConfig?.provider === "ollama"
+              ? "Ollama AI"
+              : "Offline AI",
+          badge: "RESIDENT AI • HINGLISH & ENGLISH",
+          pillText: rec.recommended ? `Recommended: ${rec.recommended.id}` : "Check coolers",
+          pillClass: rec.recommended ? "pill-ready" : "pill-bad",
+          title: "Ask HostelMate Assistant",
+          summary: "Ask about water coolers, laundry, Wi-Fi tickets, or draft a gate pass in natural Hinglish or English with live record grounding.",
+          bullets: [
+            "Reads directly from live hostel facility, ticket, and gate-pass state",
+            "Switches between Friendly, Hinglish, and Crisp tones cleanly",
+            "Requires inline confirmation before submitting requests or passes"
+          ],
+          ctaLabel: "Open Ask Page →",
+          previewTitle: "GROUNDED ASSISTANT STATUS",
+          previewRows: [
+            { label: "Assistant mode", value: getAssistantModeLabel(), cls: "pill-ready" },
+            { label: "Cooler status", value: `${rec.workingRanked.length}/${rec.allCoolers.length} working`, cls: rec.workingRanked.length ? "pill-ready" : "pill-bad" },
+            { label: "Active resident", value: `${resident.short} (${resident.room})`, cls: "pill-warn" }
+          ]
+        };
+
+    return [
+      firstSlide,
+      {
+        id: "facilities",
+        page: "facilities",
+        num: "02",
+        shortTitle: "Water Coolers",
+        metaBadge: `${rec.workingRanked.length}/${rec.allCoolers.length} Working`,
+        badge: "LIVE COOLERS & SPACES",
+        pillText: rec.recommended ? `Top match: ${rec.recommended.id}` : "All coolers down",
+        pillClass: rec.recommended ? "pill-ready" : "pill-bad",
+        title: "Water Coolers & Shared Spaces",
+        summary: "Inspect Block A, Block B, Mess cooler health, Study Lounge availability, and saved Warden update timestamps.",
+        bullets: [
+          "Single source of truth shared identically with Ask HostelMate",
+          "Direct deep-link highlight from Assistant 'View facility record'",
+          "Tracks saved Last updated timestamps only when modified"
+        ],
+        ctaLabel: "Open Facilities Page →",
+        previewTitle: "LIVE COOLER TELEMETRY",
+        previewRows: rec.allCoolers.map((c) => ({
+          label: `${c.id} (${c.block})`,
+          value: c.status,
+          cls: c.status === "Working" ? "pill-ready" : "pill-bad"
+        }))
+      },
+      {
+        id: "laundry",
+        page: "facilities",
+        scrollId: "laundry",
+        num: "03",
+        shortTitle: "Laundry Drums",
+        metaBadge: `${freeMachines}/${machines.length} Free`,
+        badge: "LIVE LAUNDRY ROOM",
+        pillText: `${freeMachines} machines ready`,
+        pillClass: freeMachines ? "pill-ready" : "pill-warn",
+        title: "Laundry Room Drum Status",
+        summary: "Check real-time washer and express dryer availability across Block A and Block B before walking down with your basket.",
+        bullets: [
+          "Animated spinning drum indicator for active wash cycles",
+          "Displays minutes remaining for occupied machines",
+          "Reserve/refresh cycle status synced with Ask HostelMate"
+        ],
+        ctaLabel: "View Laundry Drums →",
+        previewTitle: "MACHINE AVAILABILITY",
+        previewRows: machines.slice(0, 3).map((m) => ({
+          label: m.name,
+          value: m.running ? `${m.mins}m left` : "Available",
+          cls: m.running ? "pill-warn" : "pill-ready"
+        }))
+      },
+      {
+        id: "requests",
+        page: "requests",
+        num: "04",
+        shortTitle: "Requests",
+        metaBadge: `${openTickets.length} Open`,
+        badge: "SHARED TICKETS & PRIVATE ISSUES",
+        pillText: `${visibleTickets.length} visible tickets`,
+        pillClass: "pill-warn",
+        title: "Maintenance & Complaints",
+        summary: "Track step-by-step repair progress, join roommate maintenance tickets with +1 upvote, or file private complaints.",
+        bullets: [
+          "4-stage timeline: Reported → Assigned → In Progress → Resolved",
+          "Filter by Plumbing, Electrical, Wi-Fi, or search by room/ticket ID",
+          "Private complaints stay isolated to resident + Warden Inbox"
+        ],
+        ctaLabel: "Open Requests Page →",
+        previewTitle: "RECENT TICKET SNAPSHOT",
+        previewRows: visibleTickets.slice(0, 3).map((t) => ({
+          label: `${t.id} • Room ${t.room}`,
+          value: STEPS[t.step] || "Reported",
+          cls: t.step >= 3 ? "pill-ready" : "pill-warn"
+        }))
+      },
+      {
+        id: "passes",
+        page: "passes",
+        num: "05",
+        shortTitle: "Gate Passes",
+        metaBadge: latestPass ? latestPass.status : "Demo Pass",
+        badge: "OUTING AUTHORIZATION DEMO",
+        pillText: `${pendingPasses.length} pending review`,
+        pillClass: pendingPasses.length ? "pill-warn" : "pill-ready",
+        title: "My Gate Passes",
+        summary: "Submit outing requests with strict past-departure & return-time validation, exact date confirmation preview, and Demo pass badges.",
+        bullets: [
+          "Rejects past departures and return times earlier than departure",
+          "Requires explicit Confirm & Submit preview with formatted dates",
+          "Shows Warden approval / decline decision & reason clearly"
+        ],
+        ctaLabel: "Open Gate Passes →",
+        previewTitle: "GATE PASS STATUS",
+        previewRows: latestPass
+          ? [
+              { label: `${latestPass.id} • ${latestPass.destination}`, value: latestPass.status, cls: latestPass.status === "Approved" ? "pill-ready" : latestPass.status === "Declined" ? "pill-bad" : "pill-warn" },
+              { label: "Departure", value: formatExactDateTime(latestPass.departureISO), cls: "pill-warn" },
+              { label: "Authorization", value: latestPass.status === "Approved" ? "Demo pass" : "Warden pending", cls: "pill-ready" }
+            ]
+          : [{ label: "No passes yet", value: "Ready to request", cls: "pill-ready" }]
+      },
+      {
+        id: "notices",
+        page: "notices",
+        num: "06",
+        shortTitle: "Mess & Notices",
+        metaBadge: `${urgentNotices.length} Urgent`,
+        badge: "NOTICES & MESS POLL",
+        pillText: `${state.notices.length} announcements`,
+        pillClass: urgentNotices.length ? "pill-bad" : "pill-ready",
+        title: "Notice Board & Tonight's Mess",
+        summary: "Read urgent overhead tank cleaning and biometric gate notices alongside today's breakfast/lunch/dinner menu and Sunday poll.",
+        bullets: [
+          "Filter announcements by Urgent, Maintenance, or Mess",
+          "Switch Breakfast, Lunch, and Dinner menus in one tap",
+          "Cast and persist live votes in the Sunday Special Dinner Poll"
+        ],
+        ctaLabel: "Open Notices & Mess →",
+        previewTitle: "LATEST ALERTS & DINING",
+        previewRows: [
+          { label: state.notices[0]?.title || "Hostel Alert", value: state.notices[0]?.tag || "Urgent", cls: "pill-bad" },
+          { label: "Tonight's Dinner", value: "Dal Makhani & Naan", cls: "pill-ready" },
+          { label: "Sunday Poll", value: `${(state.pollOptions || []).reduce((s, p) => s + p.votes, 0)} total votes`, cls: "pill-warn" }
+        ]
+      }
+    ];
+  }
+
+  function renderSlideshow(animate = false) {
+    const stageEl = document.getElementById("slideshow-stage");
+    const overviewEl = document.getElementById("slideshow-overview");
+    const counterEl = document.getElementById("slideshow-counter");
+    const toggleBtn = document.getElementById("slideshow-toggle-btn");
+    if (!stageEl || !overviewEl) return;
+
+    const slides = getSectionSlides();
+    if (currentSlideIdx >= slides.length) currentSlideIdx = 0;
+    const s = slides[currentSlideIdx];
+
+    if (counterEl) {
+      counterEl.textContent = `${String(currentSlideIdx + 1).padStart(2, "0")} / ${String(slides.length).padStart(2, "0")}`;
+    }
+    if (toggleBtn) {
+      const pausedLabel = slideshowAutoEnabled ? (slideshowHoverPaused ? "Paused (Hover)" : "Pause Auto") : "Resume Auto";
+      toggleBtn.textContent = pausedLabel;
+      toggleBtn.setAttribute("aria-pressed", String(!slideshowAutoEnabled));
+    }
+
+    if (animate) {
+      stageEl.classList.remove("is-animating");
+      void stageEl.offsetWidth;
+      stageEl.classList.add("is-animating");
+    }
+
+    stageEl.innerHTML = `
+      <div class="slide-copy">
+        <div class="slide-badges">
+          <span class="mono-label">${escapeHtml(s.num)} // ${escapeHtml(s.badge)}</span>
+          <span class="pill ${escapeHtml(s.pillClass)}">${escapeHtml(s.pillText)}</span>
+        </div>
+        <h3>${escapeHtml(s.title)}</h3>
+        <p>${escapeHtml(s.summary)}</p>
+        <ul class="slide-bullets">
+          ${s.bullets.map((b) => `<li>${escapeHtml(b)}</li>`).join("")}
+        </ul>
+        <div class="slide-cta-row">
+          <button type="button" class="btn btn-primary btn-sm slide-open-btn" data-open-page="${escapeHtml(s.page)}" data-open-scroll="${escapeHtml(s.scrollId || "")}">${escapeHtml(s.ctaLabel)}</button>
+          <span class="mono-tag">Hover overview cards below to preview</span>
+        </div>
+      </div>
+      <div class="slide-live-card">
+        <span class="mono-label">${escapeHtml(s.previewTitle)}</span>
+        ${s.previewRows.map((row) => `
+          <div class="slide-preview-row">
+            <span>${escapeHtml(row.label)}</span>
+            <span class="pill ${escapeHtml(row.cls)}">${escapeHtml(row.value)}</span>
+          </div>
+        `).join("")}
+      </div>
+    `;
+
+    overviewEl.innerHTML = slides.map((item, i) => `
+      <button type="button"
+        class="overview-card ${i === currentSlideIdx ? "is-active" : ""}"
+        role="tab"
+        aria-selected="${i === currentSlideIdx}"
+        data-slide-idx="${i}">
+        <div class="overview-top">
+          <span class="mono-label">${escapeHtml(item.num)}</span>
+          <span class="mono-tag">${escapeHtml(item.metaBadge)}</span>
+        </div>
+        <strong>${escapeHtml(item.shortTitle)}</strong>
+        <small>${escapeHtml(item.title)}</small>
+      </button>
+    `).join("");
+
+    const openBtn = stageEl.querySelector(".slide-open-btn");
+    if (openBtn) {
+      openBtn.addEventListener("click", () => {
+        navigateToPage(openBtn.dataset.openPage, { scrollTarget: openBtn.dataset.openScroll || null });
+      });
+    }
+
+    overviewEl.querySelectorAll(".overview-card").forEach((card) => {
+      const idx = Number(card.dataset.slideIdx);
+      card.addEventListener("mouseenter", () => {
+        slideshowHoverPaused = true;
+        if (currentSlideIdx !== idx) {
+          currentSlideIdx = idx;
+          renderSlideshow(true);
+        } else if (toggleBtn && slideshowAutoEnabled) {
+          toggleBtn.textContent = "Paused (Hover)";
+        }
+      });
+      card.addEventListener("focus", () => {
+        if (currentSlideIdx !== idx) {
+          currentSlideIdx = idx;
+          renderSlideshow(true);
+        }
+      });
+      card.addEventListener("click", () => {
+        const target = slides[idx];
+        if (target) navigateToPage(target.page, { scrollTarget: target.scrollId || null });
+      });
+    });
+  }
+
+  function initSlideshowControls() {
+    const shell = document.getElementById("slideshow-shell");
+    const prevBtn = document.getElementById("slideshow-prev-btn");
+    const nextBtn = document.getElementById("slideshow-next-btn");
+    const toggleBtn = document.getElementById("slideshow-toggle-btn");
+    const sec = document.getElementById("section-slideshow");
+
+    if (prevBtn) {
+      prevBtn.addEventListener("click", () => {
+        const len = getSectionSlides().length;
+        currentSlideIdx = (currentSlideIdx - 1 + len) % len;
+        renderSlideshow(true);
+      });
+    }
+    if (nextBtn) {
+      nextBtn.addEventListener("click", () => {
+        const len = getSectionSlides().length;
+        currentSlideIdx = (currentSlideIdx + 1) % len;
+        renderSlideshow(true);
+      });
+    }
+    if (toggleBtn) {
+      toggleBtn.addEventListener("click", () => {
+        slideshowAutoEnabled = !slideshowAutoEnabled;
+        renderSlideshow(false);
+      });
+    }
+    if (shell) {
+      shell.addEventListener("mouseenter", () => {
+        slideshowHoverPaused = true;
+        if (toggleBtn && slideshowAutoEnabled) toggleBtn.textContent = "Paused (Hover)";
+      });
+      shell.addEventListener("mouseleave", () => {
+        slideshowHoverPaused = false;
+        if (toggleBtn && slideshowAutoEnabled) toggleBtn.textContent = "Pause Auto";
+      });
+    }
+    if (sec) {
+      sec.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowLeft") {
+          const len = getSectionSlides().length;
+          currentSlideIdx = (currentSlideIdx - 1 + len) % len;
+          renderSlideshow(true);
+        } else if (e.key === "ArrowRight") {
+          const len = getSectionSlides().length;
+          currentSlideIdx = (currentSlideIdx + 1) % len;
+          renderSlideshow(true);
+        }
+      });
+    }
+
+    clearInterval(slideshowTimer);
+    slideshowTimer = setInterval(() => {
+      if (!slideshowAutoEnabled || slideshowHoverPaused || activePage !== "home") return;
+      const len = getSectionSlides().length;
+      currentSlideIdx = (currentSlideIdx + 1) % len;
+      renderSlideshow(true);
+    }, 4500);
+  }
 
   // =========================================================================
   // Floor Map
@@ -5114,15 +5931,17 @@ h1 { font-size: clamp(2.2rem, 4.4vw, 3.45rem); line-height: 1.08; letter-spacing
   async function submitResidentQuestion(val, { scrollToAnswer = false } = {}) {
     const clean = String(val || "").trim();
     if (!clean) return;
+    if (scrollToAnswer && activePage !== "ask") {
+      navigateToPage("ask", { scrollTarget: null, updateHash: false });
+    }
     const resident = getActiveResident();
     if (!state.lastResidentQueries) state.lastResidentQueries = {};
     state.lastResidentQueries[resident.id] = clean;
     addUserMessage(clean);
     await processAssistantQuery(clean);
     applyRoleUI();
+    renderSlideshow(false);
     if (scrollToAnswer && assistantFeed) {
-      const assistantSection = document.getElementById("assistant");
-      if (assistantSection) assistantSection.scrollIntoView({ behavior: prefersReduced ? "auto" : "smooth", block: "start" });
       const lastCard = assistantFeed.lastElementChild;
       if (lastCard) lastCard.scrollIntoView({ behavior: prefersReduced ? "auto" : "smooth", block: "nearest" });
     }
@@ -5316,11 +6135,43 @@ h1 { font-size: clamp(2.2rem, 4.4vw, 3.45rem); line-height: 1.08; letter-spacing
     renderPoll();
     renderMyGatePasses();
     renderNotices();
+    renderSlideshow(false);
+    updatePagePager();
   }
+
+  // Intercept internal hash links so navigation cleanly switches pages
+  document.addEventListener("click", (e) => {
+    const anchor = e.target.closest('a[href^="#"]');
+    if (!anchor) return;
+    const href = anchor.getAttribute("href");
+    if (href === "#main-content") {
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: prefersReduced ? "auto" : "smooth" });
+      return;
+    }
+    const mapped = HASH_TO_PAGE[href];
+    if (mapped) {
+      e.preventDefault();
+      navigateToPage(mapped.page, { scrollTarget: mapped.scrollId || null });
+    }
+  });
+
+  const pagerPrevBtn = document.getElementById("pager-prev-btn");
+  const pagerNextBtn = document.getElementById("pager-next-btn");
+  if (pagerPrevBtn) pagerPrevBtn.addEventListener("click", () => navigateToPage(pagerPrevBtn.dataset.targetPage));
+  if (pagerNextBtn) pagerNextBtn.addEventListener("click", () => navigateToPage(pagerNextBtn.dataset.targetPage));
+
+  window.addEventListener("hashchange", () => {
+    const mapped = HASH_TO_PAGE[location.hash];
+    if (mapped) navigateToPage(mapped.page, { scrollTarget: mapped.scrollId || null, updateHash: false });
+  });
 
   // Init
   setDefaultGatePassInputs();
   renderAll();
+  initSlideshowControls();
+  const initialRoute = HASH_TO_PAGE[location.hash] || { page: "home" };
+  navigateToPage(initialRoute.page, { scrollTarget: initialRoute.scrollId || null, updateHash: false });
   if (location.protocol.startsWith("http")) {
     fetch("/api/ask?health=1")
       .then((r) => (r.ok ? r.json() : null))
@@ -5338,7 +6189,6 @@ h1 { font-size: clamp(2.2rem, 4.4vw, 3.45rem); line-height: 1.08; letter-spacing
     updateScrollMotion();
   }
 })();
-
   </script>
 </body>
 </html>

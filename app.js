@@ -489,6 +489,44 @@
   let selectedInboxItemKey = null; // "ticket:HM-404" | "pass:GP-881"
   let pendingManualPassPreview = null;
   let toastTimer = null;
+  let activePage = "home";
+  let currentSlideIdx = 0;
+  let slideshowAutoEnabled = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let slideshowHoverPaused = false;
+  let slideshowTimer = null;
+
+  const HASH_TO_PAGE = {
+    "": { page: "home" },
+    "#home": { page: "home" },
+    "#hero": { page: "home" },
+    "#section-slideshow": { page: "home", scrollId: "section-slideshow" },
+    "#ask": { page: "ask" },
+    "#assistant": { page: "ask" },
+    "#inbox": { page: "inbox" },
+    "#warden-inbox": { page: "inbox" },
+    "#requests": { page: "requests" },
+    "#complaints": { page: "requests" },
+    "#facilities": { page: "facilities" },
+    "#laundry": { page: "facilities", scrollId: "laundry" },
+    "#passes": { page: "passes" },
+    "#passes-page": { page: "passes" },
+    "#gatepass": { page: "passes" },
+    "#notices": { page: "notices" },
+    "#notices-page": { page: "notices" },
+    "#mess": { page: "notices", scrollId: "mess" }
+  };
+
+  function getOrderedPages() {
+    const isWarden = state.activeRole === "warden";
+    return [
+      { key: "home", label: "Home" },
+      isWarden ? { key: "inbox", label: "Inbox" } : { key: "ask", label: "Ask" },
+      { key: "requests", label: "Requests" },
+      { key: "facilities", label: "Facilities" },
+      { key: "passes", label: "Passes" },
+      { key: "notices", label: "Notices" }
+    ];
+  }
 
   function showToast(msg) {
     toastEl.textContent = msg;
@@ -497,9 +535,95 @@
     toastTimer = setTimeout(() => { toastEl.hidden = true; }, 2600);
   }
 
+  function revealActivePageElements() {
+    const activeSec = document.querySelector(`.page-view[data-page="${activePage}"]`);
+    if (!activeSec) return;
+    activeSec.querySelectorAll(".scroll-reveal").forEach((el) => el.classList.add("is-inview"));
+  }
+
+  function updatePagePager() {
+    const pagerPrevBtn = document.getElementById("pager-prev-btn");
+    const pagerNextBtn = document.getElementById("pager-next-btn");
+    const pagerDots = document.getElementById("pager-dots");
+    const pagerLabel = document.getElementById("pager-label");
+    if (!pagerLabel || !pagerPrevBtn || !pagerNextBtn || !pagerDots) return;
+
+    const pages = getOrderedPages();
+    const idx = Math.max(0, pages.findIndex((p) => p.key === activePage));
+    const current = pages[idx] || pages[0];
+    const prevPage = pages[(idx - 1 + pages.length) % pages.length];
+    const nextPage = pages[(idx + 1) % pages.length];
+
+    pagerLabel.textContent = `Page ${idx + 1} of ${pages.length} • ${current.label}`;
+    pagerPrevBtn.textContent = `← ${prevPage.label}`;
+    pagerPrevBtn.dataset.targetPage = prevPage.key;
+    pagerNextBtn.textContent = `${nextPage.label} →`;
+    pagerNextBtn.dataset.targetPage = nextPage.key;
+
+    pagerDots.innerHTML = pages.map((p, i) => `
+      <button type="button" class="pager-dot ${p.key === current.key ? "is-active" : ""}" role="tab" aria-selected="${p.key === current.key}" aria-label="Open ${escapeHtml(p.label)} page" data-dot-page="${escapeHtml(p.key)}" title="${escapeHtml(p.label)} (${i + 1}/${pages.length})"></button>
+    `).join("");
+
+    pagerDots.querySelectorAll(".pager-dot").forEach((dot) => {
+      dot.addEventListener("click", () => navigateToPage(dot.dataset.dotPage));
+    });
+  }
+
+  function navigateToPage(rawPage, { scrollTarget = null, updateHash = true } = {}) {
+    const isWarden = state.activeRole === "warden";
+    let page = rawPage || "home";
+    if (page === "ask" && isWarden) page = "inbox";
+    if (page === "inbox" && !isWarden) page = "ask";
+
+    const known = getOrderedPages().some((p) => p.key === page);
+    if (!known) page = "home";
+    activePage = page;
+
+    document.querySelectorAll(".page-view[data-page]").forEach((sec) => {
+      const isMatch = sec.dataset.page === page;
+      sec.classList.toggle("is-active", isMatch);
+    });
+
+    document.querySelectorAll("[data-nav]").forEach((link) => {
+      const active = link.dataset.nav === page;
+      link.classList.toggle("is-active", active);
+      if (active) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    });
+
+    if (updateHash) {
+      const nextHash = `#${page}`;
+      if (location.hash !== nextHash) {
+        try {
+          history.replaceState(null, "", nextHash);
+        } catch {
+          location.hash = nextHash;
+        }
+      }
+    }
+
+    updatePagePager();
+    revealActivePageElements();
+
+    if (scrollTarget) {
+      const targetEl = typeof scrollTarget === "string" ? document.getElementById(scrollTarget) : scrollTarget;
+      if (targetEl) {
+        targetEl.scrollIntoView({ behavior: prefersReduced ? "auto" : "smooth", block: "center" });
+      }
+    } else {
+      window.scrollTo({ top: 0, behavior: prefersReduced ? "auto" : "smooth" });
+    }
+    updateScrollMotion();
+  }
+
   function highlightElement(el) {
     if (!el) return;
-    el.scrollIntoView({ behavior: prefersReduced ? "auto" : "smooth", block: "center" });
+    const pageSec = el.closest(".page-view[data-page]");
+    if (pageSec && pageSec.dataset.page !== activePage) {
+      navigateToPage(pageSec.dataset.page, { scrollTarget: el, updateHash: false });
+    } else {
+      el.scrollIntoView({ behavior: prefersReduced ? "auto" : "smooth", block: "center" });
+    }
     el.classList.add("is-highlighted");
     setTimeout(() => el.classList.remove("is-highlighted"), 2000);
   }
@@ -723,7 +847,8 @@
 
     revealEls.forEach((el) => {
       const rect = el.getBoundingClientRect();
-      el.classList.toggle("is-inview", rect.top < vh * 0.96 && rect.bottom > 0);
+      if (rect.height === 0 && rect.width === 0) return;
+      if (rect.top < vh * 0.96 && rect.bottom > 0) el.classList.add("is-inview");
     });
   }
 
@@ -847,19 +972,19 @@
       : "Working Coolers (None)";
 
     heroTelemetry.innerHTML = `
-      <a href="#facilities" class="telemetry-pill">
+      <a href="#facilities" data-route="facilities" class="telemetry-pill">
         <strong>${rec.workingRanked.length}/${rec.allCoolers.length}</strong>
         <span>${escapeHtml(coolerSub)}</span>
       </a>
-      <a href="#facilities" class="telemetry-pill">
+      <a href="#laundry" data-route="facilities" class="telemetry-pill">
         <strong>${freeMachines}/${machines.length}</strong>
         <span>Free Laundry</span>
       </a>
-      <a href="#complaints" class="telemetry-pill">
+      <a href="#requests" data-route="requests" class="telemetry-pill">
         <strong>${openTickets}</strong>
         <span>Open Tickets</span>
       </a>
-      <a href="#notices" class="telemetry-pill">
+      <a href="#notices" data-route="notices" class="telemetry-pill">
         <strong>${urgentNotices}</strong>
         <span>Urgent Alerts</span>
       </a>
@@ -883,14 +1008,16 @@
       renderAll();
 
       if (state.activeRole === "warden") {
-        const inboxEl = document.getElementById("warden-inbox");
-        if (inboxEl) inboxEl.scrollIntoView({ behavior: prefersReduced ? "auto" : "smooth", block: "start" });
+        navigateToPage("inbox", { updateHash: false });
       } else if (prevRole === "warden") {
         const res = getActiveResident();
         if (state.lastResidentQueries?.[res.id]) {
-          const astEl = document.getElementById("assistant");
-          if (astEl) astEl.scrollIntoView({ behavior: prefersReduced ? "auto" : "smooth", block: "start" });
+          navigateToPage("ask", { updateHash: false });
+        } else {
+          navigateToPage("home", { updateHash: false });
         }
+      } else if (activePage === "inbox") {
+        navigateToPage("home", { updateHash: false });
       }
 
       showToast(state.activeRole === "warden"
@@ -898,6 +1025,364 @@
         : `Switched to ${getActiveResident().name}`);
     });
   });
+
+  // =========================================================================
+  // Section Slideshow (with Hover Preview & Overview)
+  // =========================================================================
+  function getSectionSlides() {
+    const isWarden = state.activeRole === "warden";
+    const resident = getActiveResident();
+    const rec = getCoolerRecommendation({ resident });
+    const machines = state.facilities.filter((f) => f.type === "laundry");
+    const freeMachines = machines.filter((m) => m.status === "Working" && !m.running).length;
+    const visibleTickets = getVisibleTicketsForCurrentView();
+    const openTickets = visibleTickets.filter((t) => t.step < 3);
+    const pendingPasses = state.gatePasses.filter((p) => p.status === "Pending");
+    const ownPasses = state.gatePasses.filter((p) => p.residentId === resident.id);
+    const urgentNotices = state.notices.filter((n) => n.tag === "Urgent");
+    const topTicket = openTickets[0];
+    const latestPass = (isWarden ? state.gatePasses : ownPasses)[0];
+
+    const firstSlide = isWarden
+      ? {
+          id: "inbox",
+          page: "inbox",
+          num: "01",
+          shortTitle: "Warden Inbox",
+          metaBadge: `${pendingPasses.length} Pending`,
+          badge: "WARDEN DESK • PENDING FIRST",
+          pillText: `${pendingPasses.length} pending passes`,
+          pillClass: pendingPasses.length ? "pill-warn" : "pill-ready",
+          title: "Unified Warden Inbox",
+          summary: "Review maintenance tickets, isolated private complaints, pending gate passes, and facility availability toggles from one queue.",
+          bullets: [
+            "Filter by All requests, Maintenance, Private complaints, or Gate passes",
+            "Toggle coolers Working / Unavailable directly via Manage facilities",
+            "Approve or decline demo passes with transparent reasons"
+          ],
+          ctaLabel: "Open Warden Inbox →",
+          previewTitle: "LIVE QUEUE SNAPSHOT",
+          previewRows: [
+            { label: "Open maintenance", value: `${openTickets.length} active`, cls: "pill-warn" },
+            { label: "Pending gate passes", value: `${pendingPasses.length} awaiting decision`, cls: pendingPasses.length ? "pill-warn" : "pill-ready" },
+            { label: "Facility controls", value: `${rec.workingRanked.length}/${rec.allCoolers.length} coolers ok`, cls: "pill-ready" }
+          ]
+        }
+      : {
+          id: "ask",
+          page: "ask",
+          num: "01",
+          shortTitle: "Ask HostelMate",
+          metaBadge: isServerAssistantConfigured() || (state.aiConfig?.provider === "server" && state.aiConfig?.endpoint)
+            ? "Live AI"
+            : state.aiConfig?.provider === "ollama"
+              ? "Ollama AI"
+              : "Offline AI",
+          badge: "RESIDENT AI • HINGLISH & ENGLISH",
+          pillText: rec.recommended ? `Recommended: ${rec.recommended.id}` : "Check coolers",
+          pillClass: rec.recommended ? "pill-ready" : "pill-bad",
+          title: "Ask HostelMate Assistant",
+          summary: "Ask about water coolers, laundry, Wi-Fi tickets, or draft a gate pass in natural Hinglish or English with live record grounding.",
+          bullets: [
+            "Reads directly from live hostel facility, ticket, and gate-pass state",
+            "Switches between Friendly, Hinglish, and Crisp tones cleanly",
+            "Requires inline confirmation before submitting requests or passes"
+          ],
+          ctaLabel: "Open Ask Page →",
+          previewTitle: "GROUNDED ASSISTANT STATUS",
+          previewRows: [
+            { label: "Assistant mode", value: getAssistantModeLabel(), cls: "pill-ready" },
+            { label: "Cooler status", value: `${rec.workingRanked.length}/${rec.allCoolers.length} working`, cls: rec.workingRanked.length ? "pill-ready" : "pill-bad" },
+            { label: "Active resident", value: `${resident.short} (${resident.room})`, cls: "pill-warn" }
+          ]
+        };
+
+    return [
+      firstSlide,
+      {
+        id: "facilities",
+        page: "facilities",
+        num: "02",
+        shortTitle: "Water Coolers",
+        metaBadge: `${rec.workingRanked.length}/${rec.allCoolers.length} Working`,
+        badge: "LIVE COOLERS & SPACES",
+        pillText: rec.recommended ? `Top match: ${rec.recommended.id}` : "All coolers down",
+        pillClass: rec.recommended ? "pill-ready" : "pill-bad",
+        title: "Water Coolers & Shared Spaces",
+        summary: "Inspect Block A, Block B, Mess cooler health, Study Lounge availability, and saved Warden update timestamps.",
+        bullets: [
+          "Single source of truth shared identically with Ask HostelMate",
+          "Direct deep-link highlight from Assistant 'View facility record'",
+          "Tracks saved Last updated timestamps only when modified"
+        ],
+        ctaLabel: "Open Facilities Page →",
+        previewTitle: "LIVE COOLER TELEMETRY",
+        previewRows: rec.allCoolers.map((c) => ({
+          label: `${c.id} (${c.block})`,
+          value: c.status,
+          cls: c.status === "Working" ? "pill-ready" : "pill-bad"
+        }))
+      },
+      {
+        id: "laundry",
+        page: "facilities",
+        scrollId: "laundry",
+        num: "03",
+        shortTitle: "Laundry Drums",
+        metaBadge: `${freeMachines}/${machines.length} Free`,
+        badge: "LIVE LAUNDRY ROOM",
+        pillText: `${freeMachines} machines ready`,
+        pillClass: freeMachines ? "pill-ready" : "pill-warn",
+        title: "Laundry Room Drum Status",
+        summary: "Check real-time washer and express dryer availability across Block A and Block B before walking down with your basket.",
+        bullets: [
+          "Animated spinning drum indicator for active wash cycles",
+          "Displays minutes remaining for occupied machines",
+          "Reserve/refresh cycle status synced with Ask HostelMate"
+        ],
+        ctaLabel: "View Laundry Drums →",
+        previewTitle: "MACHINE AVAILABILITY",
+        previewRows: machines.slice(0, 3).map((m) => ({
+          label: m.name,
+          value: m.running ? `${m.mins}m left` : "Available",
+          cls: m.running ? "pill-warn" : "pill-ready"
+        }))
+      },
+      {
+        id: "requests",
+        page: "requests",
+        num: "04",
+        shortTitle: "Requests",
+        metaBadge: `${openTickets.length} Open`,
+        badge: "SHARED TICKETS & PRIVATE ISSUES",
+        pillText: `${visibleTickets.length} visible tickets`,
+        pillClass: "pill-warn",
+        title: "Maintenance & Complaints",
+        summary: "Track step-by-step repair progress, join roommate maintenance tickets with +1 upvote, or file private complaints.",
+        bullets: [
+          "4-stage timeline: Reported → Assigned → In Progress → Resolved",
+          "Filter by Plumbing, Electrical, Wi-Fi, or search by room/ticket ID",
+          "Private complaints stay isolated to resident + Warden Inbox"
+        ],
+        ctaLabel: "Open Requests Page →",
+        previewTitle: "RECENT TICKET SNAPSHOT",
+        previewRows: visibleTickets.slice(0, 3).map((t) => ({
+          label: `${t.id} • Room ${t.room}`,
+          value: STEPS[t.step] || "Reported",
+          cls: t.step >= 3 ? "pill-ready" : "pill-warn"
+        }))
+      },
+      {
+        id: "passes",
+        page: "passes",
+        num: "05",
+        shortTitle: "Gate Passes",
+        metaBadge: latestPass ? latestPass.status : "Demo Pass",
+        badge: "OUTING AUTHORIZATION DEMO",
+        pillText: `${pendingPasses.length} pending review`,
+        pillClass: pendingPasses.length ? "pill-warn" : "pill-ready",
+        title: "My Gate Passes",
+        summary: "Submit outing requests with strict past-departure & return-time validation, exact date confirmation preview, and Demo pass badges.",
+        bullets: [
+          "Rejects past departures and return times earlier than departure",
+          "Requires explicit Confirm & Submit preview with formatted dates",
+          "Shows Warden approval / decline decision & reason clearly"
+        ],
+        ctaLabel: "Open Gate Passes →",
+        previewTitle: "GATE PASS STATUS",
+        previewRows: latestPass
+          ? [
+              { label: `${latestPass.id} • ${latestPass.destination}`, value: latestPass.status, cls: latestPass.status === "Approved" ? "pill-ready" : latestPass.status === "Declined" ? "pill-bad" : "pill-warn" },
+              { label: "Departure", value: formatExactDateTime(latestPass.departureISO), cls: "pill-warn" },
+              { label: "Authorization", value: latestPass.status === "Approved" ? "Demo pass" : "Warden pending", cls: "pill-ready" }
+            ]
+          : [{ label: "No passes yet", value: "Ready to request", cls: "pill-ready" }]
+      },
+      {
+        id: "notices",
+        page: "notices",
+        num: "06",
+        shortTitle: "Mess & Notices",
+        metaBadge: `${urgentNotices.length} Urgent`,
+        badge: "NOTICES & MESS POLL",
+        pillText: `${state.notices.length} announcements`,
+        pillClass: urgentNotices.length ? "pill-bad" : "pill-ready",
+        title: "Notice Board & Tonight's Mess",
+        summary: "Read urgent overhead tank cleaning and biometric gate notices alongside today's breakfast/lunch/dinner menu and Sunday poll.",
+        bullets: [
+          "Filter announcements by Urgent, Maintenance, or Mess",
+          "Switch Breakfast, Lunch, and Dinner menus in one tap",
+          "Cast and persist live votes in the Sunday Special Dinner Poll"
+        ],
+        ctaLabel: "Open Notices & Mess →",
+        previewTitle: "LATEST ALERTS & DINING",
+        previewRows: [
+          { label: state.notices[0]?.title || "Hostel Alert", value: state.notices[0]?.tag || "Urgent", cls: "pill-bad" },
+          { label: "Tonight's Dinner", value: "Dal Makhani & Naan", cls: "pill-ready" },
+          { label: "Sunday Poll", value: `${(state.pollOptions || []).reduce((s, p) => s + p.votes, 0)} total votes`, cls: "pill-warn" }
+        ]
+      }
+    ];
+  }
+
+  function renderSlideshow(animate = false) {
+    const stageEl = document.getElementById("slideshow-stage");
+    const overviewEl = document.getElementById("slideshow-overview");
+    const counterEl = document.getElementById("slideshow-counter");
+    const toggleBtn = document.getElementById("slideshow-toggle-btn");
+    if (!stageEl || !overviewEl) return;
+
+    const slides = getSectionSlides();
+    if (currentSlideIdx >= slides.length) currentSlideIdx = 0;
+    const s = slides[currentSlideIdx];
+
+    if (counterEl) {
+      counterEl.textContent = `${String(currentSlideIdx + 1).padStart(2, "0")} / ${String(slides.length).padStart(2, "0")}`;
+    }
+    if (toggleBtn) {
+      const pausedLabel = slideshowAutoEnabled ? (slideshowHoverPaused ? "Paused (Hover)" : "Pause Auto") : "Resume Auto";
+      toggleBtn.textContent = pausedLabel;
+      toggleBtn.setAttribute("aria-pressed", String(!slideshowAutoEnabled));
+    }
+
+    if (animate) {
+      stageEl.classList.remove("is-animating");
+      void stageEl.offsetWidth;
+      stageEl.classList.add("is-animating");
+    }
+
+    stageEl.innerHTML = `
+      <div class="slide-copy">
+        <div class="slide-badges">
+          <span class="mono-label">${escapeHtml(s.num)} // ${escapeHtml(s.badge)}</span>
+          <span class="pill ${escapeHtml(s.pillClass)}">${escapeHtml(s.pillText)}</span>
+        </div>
+        <h3>${escapeHtml(s.title)}</h3>
+        <p>${escapeHtml(s.summary)}</p>
+        <ul class="slide-bullets">
+          ${s.bullets.map((b) => `<li>${escapeHtml(b)}</li>`).join("")}
+        </ul>
+        <div class="slide-cta-row">
+          <button type="button" class="btn btn-primary btn-sm slide-open-btn" data-open-page="${escapeHtml(s.page)}" data-open-scroll="${escapeHtml(s.scrollId || "")}">${escapeHtml(s.ctaLabel)}</button>
+          <span class="mono-tag">Hover overview cards below to preview</span>
+        </div>
+      </div>
+      <div class="slide-live-card">
+        <span class="mono-label">${escapeHtml(s.previewTitle)}</span>
+        ${s.previewRows.map((row) => `
+          <div class="slide-preview-row">
+            <span>${escapeHtml(row.label)}</span>
+            <span class="pill ${escapeHtml(row.cls)}">${escapeHtml(row.value)}</span>
+          </div>
+        `).join("")}
+      </div>
+    `;
+
+    overviewEl.innerHTML = slides.map((item, i) => `
+      <button type="button"
+        class="overview-card ${i === currentSlideIdx ? "is-active" : ""}"
+        role="tab"
+        aria-selected="${i === currentSlideIdx}"
+        data-slide-idx="${i}">
+        <div class="overview-top">
+          <span class="mono-label">${escapeHtml(item.num)}</span>
+          <span class="mono-tag">${escapeHtml(item.metaBadge)}</span>
+        </div>
+        <strong>${escapeHtml(item.shortTitle)}</strong>
+        <small>${escapeHtml(item.title)}</small>
+      </button>
+    `).join("");
+
+    const openBtn = stageEl.querySelector(".slide-open-btn");
+    if (openBtn) {
+      openBtn.addEventListener("click", () => {
+        navigateToPage(openBtn.dataset.openPage, { scrollTarget: openBtn.dataset.openScroll || null });
+      });
+    }
+
+    overviewEl.querySelectorAll(".overview-card").forEach((card) => {
+      const idx = Number(card.dataset.slideIdx);
+      card.addEventListener("mouseenter", () => {
+        slideshowHoverPaused = true;
+        if (currentSlideIdx !== idx) {
+          currentSlideIdx = idx;
+          renderSlideshow(true);
+        } else if (toggleBtn && slideshowAutoEnabled) {
+          toggleBtn.textContent = "Paused (Hover)";
+        }
+      });
+      card.addEventListener("focus", () => {
+        if (currentSlideIdx !== idx) {
+          currentSlideIdx = idx;
+          renderSlideshow(true);
+        }
+      });
+      card.addEventListener("click", () => {
+        const target = slides[idx];
+        if (target) navigateToPage(target.page, { scrollTarget: target.scrollId || null });
+      });
+    });
+  }
+
+  function initSlideshowControls() {
+    const shell = document.getElementById("slideshow-shell");
+    const prevBtn = document.getElementById("slideshow-prev-btn");
+    const nextBtn = document.getElementById("slideshow-next-btn");
+    const toggleBtn = document.getElementById("slideshow-toggle-btn");
+    const sec = document.getElementById("section-slideshow");
+
+    if (prevBtn) {
+      prevBtn.addEventListener("click", () => {
+        const len = getSectionSlides().length;
+        currentSlideIdx = (currentSlideIdx - 1 + len) % len;
+        renderSlideshow(true);
+      });
+    }
+    if (nextBtn) {
+      nextBtn.addEventListener("click", () => {
+        const len = getSectionSlides().length;
+        currentSlideIdx = (currentSlideIdx + 1) % len;
+        renderSlideshow(true);
+      });
+    }
+    if (toggleBtn) {
+      toggleBtn.addEventListener("click", () => {
+        slideshowAutoEnabled = !slideshowAutoEnabled;
+        renderSlideshow(false);
+      });
+    }
+    if (shell) {
+      shell.addEventListener("mouseenter", () => {
+        slideshowHoverPaused = true;
+        if (toggleBtn && slideshowAutoEnabled) toggleBtn.textContent = "Paused (Hover)";
+      });
+      shell.addEventListener("mouseleave", () => {
+        slideshowHoverPaused = false;
+        if (toggleBtn && slideshowAutoEnabled) toggleBtn.textContent = "Pause Auto";
+      });
+    }
+    if (sec) {
+      sec.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowLeft") {
+          const len = getSectionSlides().length;
+          currentSlideIdx = (currentSlideIdx - 1 + len) % len;
+          renderSlideshow(true);
+        } else if (e.key === "ArrowRight") {
+          const len = getSectionSlides().length;
+          currentSlideIdx = (currentSlideIdx + 1) % len;
+          renderSlideshow(true);
+        }
+      });
+    }
+
+    clearInterval(slideshowTimer);
+    slideshowTimer = setInterval(() => {
+      if (!slideshowAutoEnabled || slideshowHoverPaused || activePage !== "home") return;
+      const len = getSectionSlides().length;
+      currentSlideIdx = (currentSlideIdx + 1) % len;
+      renderSlideshow(true);
+    }, 4500);
+  }
 
   // =========================================================================
   // Floor Map
@@ -3269,15 +3754,17 @@
   async function submitResidentQuestion(val, { scrollToAnswer = false } = {}) {
     const clean = String(val || "").trim();
     if (!clean) return;
+    if (scrollToAnswer && activePage !== "ask") {
+      navigateToPage("ask", { scrollTarget: null, updateHash: false });
+    }
     const resident = getActiveResident();
     if (!state.lastResidentQueries) state.lastResidentQueries = {};
     state.lastResidentQueries[resident.id] = clean;
     addUserMessage(clean);
     await processAssistantQuery(clean);
     applyRoleUI();
+    renderSlideshow(false);
     if (scrollToAnswer && assistantFeed) {
-      const assistantSection = document.getElementById("assistant");
-      if (assistantSection) assistantSection.scrollIntoView({ behavior: prefersReduced ? "auto" : "smooth", block: "start" });
       const lastCard = assistantFeed.lastElementChild;
       if (lastCard) lastCard.scrollIntoView({ behavior: prefersReduced ? "auto" : "smooth", block: "nearest" });
     }
@@ -3471,11 +3958,43 @@
     renderPoll();
     renderMyGatePasses();
     renderNotices();
+    renderSlideshow(false);
+    updatePagePager();
   }
+
+  // Intercept internal hash links so navigation cleanly switches pages
+  document.addEventListener("click", (e) => {
+    const anchor = e.target.closest('a[href^="#"]');
+    if (!anchor) return;
+    const href = anchor.getAttribute("href");
+    if (href === "#main-content") {
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: prefersReduced ? "auto" : "smooth" });
+      return;
+    }
+    const mapped = HASH_TO_PAGE[href];
+    if (mapped) {
+      e.preventDefault();
+      navigateToPage(mapped.page, { scrollTarget: mapped.scrollId || null });
+    }
+  });
+
+  const pagerPrevBtn = document.getElementById("pager-prev-btn");
+  const pagerNextBtn = document.getElementById("pager-next-btn");
+  if (pagerPrevBtn) pagerPrevBtn.addEventListener("click", () => navigateToPage(pagerPrevBtn.dataset.targetPage));
+  if (pagerNextBtn) pagerNextBtn.addEventListener("click", () => navigateToPage(pagerNextBtn.dataset.targetPage));
+
+  window.addEventListener("hashchange", () => {
+    const mapped = HASH_TO_PAGE[location.hash];
+    if (mapped) navigateToPage(mapped.page, { scrollTarget: mapped.scrollId || null, updateHash: false });
+  });
 
   // Init
   setDefaultGatePassInputs();
   renderAll();
+  initSlideshowControls();
+  const initialRoute = HASH_TO_PAGE[location.hash] || { page: "home" };
+  navigateToPage(initialRoute.page, { scrollTarget: initialRoute.scrollId || null, updateHash: false });
   if (location.protocol.startsWith("http")) {
     fetch("/api/ask?health=1")
       .then((r) => (r.ok ? r.json() : null))
